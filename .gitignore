@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Generated output (keep the folder, ignore bulk artifacts except curated samples)
+social-automation/out/images/*.png
+!social-automation/out/images/SAMPLE_*.png
+social-automation/out/queue/*.json
+social-automation/out/plan_*.json
+social-automation/out/schedule.csv

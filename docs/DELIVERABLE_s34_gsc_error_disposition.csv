@@ -1,0 +1,17 @@
+url,gsc_bucket,gsc_verdict,live_http,disposition,action
+/tag/online-favicon-tool/,Not found (404),Not found (404),404,genuine 404,301 -> /image-tools/favicon-generator/ (calca-s34-redirects.php)
+/how-does-the-pdf-to-word-converter-work/,Not found (404),Not found (404),404,genuine 404,301 -> /pdf-tools/pdf-to-word/ (calca-s34-redirects.php)
+/seo-tools/ai-meta-title-description-generator/,Not found (404),Not found (404) stale 25 May,200,fixed at origin,recrawl (URL_UPDATED)
+/math-calculators/half-life-in-pharmacology/,Not found (404),Not found (404) stale 21 May,301->200,fixed at origin,recrawl (will show Page with redirect)
+/christmas-calculators/days-until-christmas-calculator/,Redirect error,Redirect error stale 5 Jun,301->200,fixed at origin,recrawl (clean single hop live)
+/?ref=producthunt,Alternative page with proper canonical tag,canonical->homepage,200,not an error,none
+/hindu-calculators/vastu-direction-calculator/,Page with redirect,redirect,301,not an error,none
+/health-calculators/army-body-fat-calculator/,Page with redirect,redirect,301,not an error,none
+/finance-calculators/refinance-calculator/,Page with redirect,redirect,301,not an error,none
+/hindu-calculators/abhijit-muhurat-calculator/,Page with redirect,redirect,301,not an error,none
+/hindu-calculators/amavasya-date-calculator/,Page with redirect,redirect,301,not an error,none
+/everyday-calculators/time-zone-calculator/,Page with redirect,redirect,301,not an error,none
+/hindu-calculators/annaprashan-muhurat-calculator/,Page with redirect,redirect,301,not an error,none
+/hindu-calculators/upanayana-muhurat-calculator/,Page with redirect,redirect,301,not an error,none
+/what-sizes-are-included-in-the-generated-favicon-package/,Page with redirect,redirect,301,not an error,none
+tag/* and author/* archives (71 URLs),Excluded by 'noindex' tag,noindex,200,intentional exclusion,optional: prune empty tags + drop tag archives from sitemap

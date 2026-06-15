@@ -1,0 +1,75 @@
+--- _unzip/plugin/deployed-sources/class-google-auth.php	2026-06-11 01:16:12.000000000 +0000
++++ calcatools/seo-fixes/class-google-auth.php	2026-06-15 09:38:31.285900429 +0000
+@@ -98,12 +98,27 @@
+ 	/**
+ 	 * Get an access token valid for the requested scopes.
+ 	 * OAuth tokens cover all granted scopes at once; SA tokens are minted per-scope.
++	 *
++	 * FIX (Session 34): when an OAuth credential is configured but its refresh
++	 * FAILS (the refresh token expired/was revoked — which happens every 7 days
++	 * while the OAuth app is in "Testing" publishing status), we now FALL BACK
++	 * to the service account instead of returning false. The service account is
++	 * a verified site owner (self-verified in S31) and never expires, so GSC /
++	 * Indexing / Inspection keep working through OAuth token death. A short
++	 * transient stops us hammering the token endpoint with a known-dead refresh
++	 * token on every request.
+ 	 */
+ 	public function get_access_token( $scopes = [ self::SCOPE_WEBMASTERS ] ) {
+ 		$scopes = (array) $scopes;
+ 		$o = $this->oauth_creds();
+-		if ( $o ) {
+-			return $this->oauth_access_token( $o );
++		if ( $o && ! get_transient( 'calcatools_gauth_oauth_dead' ) ) {
++			$tok = $this->oauth_access_token( $o );
++			if ( $tok ) {
++				return $tok;
++			}
++			// OAuth present but refresh failed — park it briefly and fall through to SA.
++			set_transient( 'calcatools_gauth_oauth_dead', 1, 15 * MINUTE_IN_SECONDS );
++			calcatools_ai_seo_log( 'Google Auth: OAuth refresh failed; falling back to service account.' );
+ 		}
+ 		$sa = $this->sa_creds();
+ 		if ( $sa ) {
+@@ -112,6 +127,22 @@
+ 		return false;
+ 	}
+ 
++	/**
++	 * Which credential actually served the last/next token — for the status UI
++	 * so it stops claiming "oauth" when it is really running on the SA fallback.
++	 * @return string 'oauth' | 'service_account' | 'none'
++	 */
++	public function effective_mode() {
++		if ( $this->oauth_creds() && ! get_transient( 'calcatools_gauth_oauth_dead' ) ) {
++			// Probe: does OAuth actually mint a token right now?
++			if ( $this->oauth_access_token( $this->oauth_creds() ) ) {
++				return 'oauth';
++			}
++			set_transient( 'calcatools_gauth_oauth_dead', 1, 15 * MINUTE_IN_SECONDS );
++		}
++		return $this->sa_creds() ? 'service_account' : 'none';
++	}
++
+ 	private function oauth_access_token( $creds ) {
+ 		$cache_key = 'calcatools_gauth_oauth_tok';
+ 		$cached    = get_transient( $cache_key );
+@@ -220,7 +251,7 @@
+ 	 * @return array { connected:bool, message:string, account:string, sites:array, has_property:bool }
+ 	 */
+ 	public function connection_test( $force = false ) {
+-		$mode = $this->mode();
++		$mode = $this->effective_mode();
+ 		$out  = [
+ 			'connected'    => false,
+ 			'mode'         => $mode,
+@@ -233,6 +264,10 @@
+ 			$out['message'] = 'No Google credential configured.';
+ 			return $out;
+ 		}
++		if ( $force ) {
++			delete_transient( 'calcatools_gauth_oauth_dead' );
++			delete_transient( 'calcatools_gauth_oauth_tok' );
++		}
+ 
+ 		$res = $this->request( 'GET', 'https://searchconsole.googleapis.com/webmasters/v3/sites', null, [ self::SCOPE_WEBMASTERS ] );
+ 		if ( isset( $res['error'] ) ) {
