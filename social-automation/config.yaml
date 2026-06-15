@@ -1,0 +1,84 @@
+# CalcaTools social automation — central configuration.
+# Everything the engine does (image sizes, caption limits, daily volume,
+# posting times, hashtag counts) is tunable here. No code change needed.
+
+brand:
+  name: CalcaTools
+  domain: calcatools.com
+  base_url: https://calcatools.com
+  handle: "@calcatools"
+  utm_source_map:        # UTM source per platform for GA/GSC attribution
+    facebook: facebook
+    instagram: instagram
+    twitter: twitter
+    pinterest: pinterest
+  utm_medium: social
+  utm_campaign: social_auto
+
+# ---- Daily volume: 10 posts/day, distributed across networks ----
+# Must sum to `daily_total`. The scheduler enforces this.
+daily_total: 10
+distribution:
+  pinterest: 4     # pins are long-lived & keyword-driven -> highest volume
+  facebook: 2
+  instagram: 2     # 1 feed (4:5) + 1 story (9:16) by default
+  twitter: 2
+
+# Optimal posting slots per platform (site local time, 24h). The scheduler
+# assigns each day's posts to these slots in order.
+posting_times:
+  pinterest:  ["08:15", "13:00", "17:30", "21:00"]
+  facebook:   ["09:00", "19:30"]
+  instagram:  ["11:30", "20:00"]
+  twitter:    ["10:00", "16:00"]
+timezone: "America/New_York"
+
+# ---- Image specifications per platform (px) ----
+# Aspect ratios follow each network's 2025/26 recommended feed asset.
+image_specs:
+  facebook:
+    feed:   {w: 1200, h: 630}      # 1.91:1 link card
+  instagram:
+    feed:   {w: 1080, h: 1350}     # 4:5 portrait (max feed real estate)
+    square: {w: 1080, h: 1080}     # 1:1
+    story:  {w: 1080, h: 1920}     # 9:16
+  twitter:
+    feed:   {w: 1600, h: 900}      # 16:9
+  pinterest:
+    pin:    {w: 1000, h: 1500}     # 2:3 standard pin
+
+# Which image variant each network's post should render by default.
+default_variant:
+  facebook: feed
+  instagram: feed
+  twitter: feed
+  pinterest: pin
+
+# ---- Caption limits & hashtag counts per platform ----
+caption:
+  facebook:
+    max_chars: 600
+    hashtags: 3
+    style: conversational
+  instagram:
+    max_chars: 2000
+    hashtags: 15            # IG allows up to 30; 10-15 performs best
+    style: hook_then_value
+  twitter:
+    max_chars: 270          # leave room; URL ~23 via t.co
+    hashtags: 2
+    style: punchy
+  pinterest:
+    title_max: 100
+    max_chars: 480
+    hashtags: 4
+    style: keyword_rich
+
+# ---- Scheduling strategy ----
+schedule:
+  # rotate the catalog so every tool gets aired before any repeats
+  rotation: round_robin_by_priority
+  # boost seasonal clusters when in-window (christmas in Q4, ramadan window, etc.)
+  seasonal_boost: true
+  # never post the same tool twice on the same calendar day
+  dedupe_per_day: true
